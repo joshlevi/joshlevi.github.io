@@ -93,7 +93,8 @@
 
     function renderRepo(repo) {
         var card = el('a', 'repo');
-        card.href = repo.homepage || repo.html_url;
+        var live = { cyma: '/cyma/' };
+        card.href = live[repo.name] || repo.homepage || repo.html_url;
         if (card.href.indexOf('github.com/' + USER) === -1) {
             card.rel = 'noopener';
         }
