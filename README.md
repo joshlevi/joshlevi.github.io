@@ -94,3 +94,15 @@ LICENSE
 Based off https://twitter.github.com/
 
 Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
+
+## Signal Bench review branch
+
+The current root homepage on this branch is a Scroll-Film Studio-inspired update. It uses native scrolling and GSAP ScrollTrigger to move one waveform across three shots on desktop. Narrow screens, reduced-motion users and browsers without JavaScript get the same content and project links in a static sequence.
+
+- Homepage: `index.html`; film styling and code: `assets/portfolio-film/`.
+- Project captures come from CYMA, the portfolio's missed-call demo and the SOUNDING source. No generated artwork was inserted.
+- The missed-call simulator now lives at `demos/missed-call/`. It does not contact any real phone or messaging service.
+- CYMA keeps its existing `cyma/` route and files unchanged.
+- Book opens the existing Cal.com video intro. The email link is an alternative.
+- Run locally with `python3 -m http.server 8787 --bind 127.0.0.1` and open `http://127.0.0.1:8787/`. Serving over HTTP is necessary for CYMA's JavaScript modules.
+- For visual QA, append `?jump=<scrollY>`; the preview sets `window.__ready` after initialization.
