@@ -131,10 +131,11 @@ export function surfaceHeight(plan, nx, ny, time = 0) {
   const r2 = nx * nx + ny * ny;
   if (r2 > 1) return 0;
   let h = 0;
-  const weight = plan.waves.reduce((sum, wave) => sum + wave.mag, 0) || 1;
+  const measured = plan.family === "measured";
+  const weight = measured ? 1 : (plan.waves.reduce((sum, wave) => sum + wave.mag, 0) || 1);
   for (let i = 0; i < plan.waves.length; i += 1) h += waveHeight(plan.waves[i], nx, ny);
-  h /= weight;
-  if (plan.beatHz > 0.3 && (plan.family === "beat" || plan.family === "drift")) {
+  if (!measured) h /= weight;
+  if (plan.beatHz > 0.3 && (plan.family === "beat" || plan.family === "drift" || measured)) {
     const pulse = 0.5 + 0.5 * Math.sin(time * plan.beatHz * Math.PI * 2);
     h *= 0.45 + 0.55 * pulse;
   }
@@ -142,7 +143,7 @@ export function surfaceHeight(plan, nx, ny, time = 0) {
     const ka = plan.waves[0].ka;
     h += 0.22 * Math.sin(nx * ka * 0.47 + time * 1.4) * Math.cos(ny * ka * 0.13 - time * 0.6);
   }
-  if (plan.turb > 0.22) {
+  if (!measured && plan.turb > 0.22) {
     const t = plan.turb;
     h += t * 0.28 * Math.sin(nx * 9.5 + time * 1.3) * Math.sin(ny * 8.2 - time * 0.9);
   }
@@ -256,6 +257,21 @@ function waveHeight(wave, nx, ny) {
   if (wave.family === "meniscus") {
     const r = Math.hypot(nx, ny);
     return wave.mag * Math.exp(-3.4 * (1 - r)) * Math.cos(wave.ka * (1 - r) + wave.phase);
+  }
+  if (wave.family === "spectrum") {
+    const radius = Math.hypot(nx, ny);
+    const theta = Math.atan2(ny, nx);
+    const phase = wave.phase || 0;
+    const radialPhase = wave.ka * radius + (wave.drift ? phase : 0);
+    const spacing = (2 * Math.PI) / Math.max(wave.ka, 1e-6);
+    const pixel = 2 / 304;
+    const target = Math.max(spacing * 0.16, pixel * 1.2);
+    const delta = Math.min(1.15, (Math.PI * target) / spacing);
+    const power = Math.log(0.5) / Math.log(Math.max(0.08, Math.cos(delta)));
+    const ridge = Math.pow(Math.max(0, Math.cos(radialPhase)), Math.min(40, Math.max(1, power)));
+    const angled = wave.fold > 1 || wave.drift;
+    const sector = angled ? Math.pow(Math.max(0, Math.cos(wave.fold * theta + phase)), 8) : 1;
+    return wave.mag * ridge * sector;
   }
   if (wave.family === "bessel") {
     const r = Math.hypot(nx, ny);
