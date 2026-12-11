@@ -4,7 +4,7 @@
  * and that single bad sample was flattening the whole pattern.
  */
 
-const ORDERS = 13;
+const ORDERS = 18;
 const X_MAX = 80;
 const STEPS = 1600;
 const DX = X_MAX / STEPS;
@@ -40,6 +40,13 @@ export function besselJ(order, x) {
 /** Approximate s-th positive zero of J_m (s starts at 1). */
 export function besselZero(m, s) {
   return Math.PI * (s + 0.5 * m - 0.25);
+}
+
+/** J'_m(x). Order 0 is −J_1. */
+export function besselJp(order, x) {
+  const m = order < 0 ? 0 : order | 0;
+  if (m === 0) return -besselJ(1, x);
+  return 0.5 * (besselJ(m - 1, x) - besselJ(m + 1, x));
 }
 
 function besselColumn(x, maxOrder) {
