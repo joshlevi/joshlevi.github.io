@@ -1,3 +1,6 @@
+import { consonance as classicConsonance } from "../history/v5/js/consonance.js";
+import { micPatternLevel as classicMicPatternLevel } from "../history/v5/js/physics.js";
+import { WaterView as ClassicWaterView } from "../history/v5/js/water.js";
 import { AudioEngine, partialsFor } from "./audio.js";
 import { CHANTS, chantById, chantPartials } from "./chants.js";
 import { beatingHz, consonance } from "./consonance.js";
@@ -6,6 +9,11 @@ import { dbToDrive } from "./pitch.js";
 import { micPatternLevel } from "./physics.js";
 import { WaterView } from "./water.js";
 
+const VIEW_MODES = {
+  classic: "Classic wave patterns from CYMA v5.",
+  physical: "Faraday waves in the circular dish.",
+  mandala: "Mandala draws the measured spectrum.",
+};
 const STORE = "cyma.water.v1";
 const CHAKRAS = [
   { hz: 396, name: "Root", color: "#E23B2F" },
@@ -53,7 +61,7 @@ const state = {
   lfoRate: 0.35,
   lfoDepth: 0,
   preset: null,
-  viewMode: "physical",
+  viewMode: "classic",
 };
 
 const micHold = Array.from({ length: 6 }, () => ({ hz: 0, mag: 0, db: -99 }));
@@ -89,7 +97,9 @@ function mount() {
   const root = document.getElementById("app");
   root.innerHTML = template();
   const canvas = $("view");
-  water = new WaterView(canvas);
+  const classicWater = new ClassicWaterView(canvas);
+  const modernWater = new WaterView(canvas);
+  water = classicWater;
   bind();
   const stage = $("stage");
   const observer = new ResizeObserver(() => water.resize());
@@ -99,6 +109,7 @@ function mount() {
   const loop = (now) => {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    water = state.viewMode === "classic" ? classicWater : modernWater;
     const drive = sampleDrive();
     water.frame({
       peaks: drive.peaks,
@@ -149,10 +160,11 @@ function template() {
       </div>
       <section class="tools" id="tools">
         <div class="mode-switch" role="group" aria-label="Pattern mode">
-          <button type="button" id="mode-physical" aria-pressed="true">Physical</button>
+          <button type="button" id="mode-classic" aria-pressed="true">Classic</button>
+          <button type="button" id="mode-physical" aria-pressed="false">Physical</button>
           <button type="button" id="mode-mandala" aria-pressed="false" title="Figures drawn from the measured spectrum">Mandala</button>
         </div>
-        <p class="hint" id="mode-note">Physical: Faraday waves in the dish.</p>
+        <p class="hint" id="mode-note">${VIEW_MODES.classic}</p>
         <p class="hint" id="mandala-read" hidden></p>
         <p class="status" id="status"></p>
         <div id="mic-readout" hidden>
@@ -245,8 +257,9 @@ function bind() {
     moreOpen = !moreOpen;
     refresh();
   });
-  $("mode-physical").addEventListener("click", () => setViewMode("physical"));
-  $("mode-mandala").addEventListener("click", () => setViewMode("mandala"));
+  for (const mode of Object.keys(VIEW_MODES)) {
+    $(`mode-${mode}`).addEventListener("click", () => setViewMode(mode));
+  }
   $("snapshot").addEventListener("click", saveSnapshot);
   $("record").addEventListener("click", () => void toggleRecord());
   $("chakras").addEventListener("click", (event) => {
@@ -550,6 +563,9 @@ function sampleDrive() {
     micEnv = 0;
     micHoldHz = 0;
   }
+  const classic = state.viewMode === "classic";
+  const scorePeaks = classic ? classicConsonance : consonance;
+  const beatFor = classic ? clusterBeat : beatingHz;
   let peaks = [];
   let amp = 0;
   let score = 1;
@@ -563,7 +579,7 @@ function sampleDrive() {
         { hz: state.rightHz, mag: 1 },
       ];
       peaks = pair;
-      score = consonance(pair);
+      score = scorePeaks(pair);
       beatHz = Math.abs(state.rightHz - state.leftHz);
       heard = (state.leftHz + state.rightHz) / 2;
     } else {
@@ -571,22 +587,22 @@ function sampleDrive() {
       const shaped = state.fmIndex > 0.08 || state.lfoDepth > 0.08;
       if (shaped && reading && reading.count > 0) {
         peaks = reading.peaks;
-        score = consonance(reading.peaks);
+        score = scorePeaks(reading.peaks);
         heard = reading.hz || funds[0] || state.hz;
       } else if (funds.length) {
         peaks = partialsFor(funds, state.wave);
-        score = consonance(funds.map((hz) => ({ hz, mag: 1 })));
+        score = scorePeaks(funds.map((hz) => ({ hz, mag: 1 })));
         heard = funds[0];
       }
     }
     const sensed = reading ? Math.min(1, reading.amp * 2.6) : 0;
-    amp = state.volume > 0.02 ? faradayAmp(sensed, 0.42) : 0;
+    amp = tonePatternLevel(sensed, classic);
   } else if (source === "chant" && engine.chant) {
     peaks = chantPartials(engine.chant, engine.chantAge());
-    score = consonance(peaks);
+    score = scorePeaks(peaks);
     heard = engine.chant.hz;
     const sensed = reading ? Math.min(1, reading.amp * 2.6) : 0;
-    amp = state.volume > 0.02 ? faradayAmp(sensed, 0.42) : 0;
+    amp = tonePatternLevel(sensed, classic);
   } else if (source === "mic" && reading) {
     const sensed = reading.rms * (state.sensitivity / 1.8);
     const drive = dbToDrive(20 * Math.log10(Math.max(sensed, 1e-8)));
@@ -610,19 +626,19 @@ function sampleDrive() {
     }
     if (micHoldHz > 0 && micHoldCount > 0) {
       peaks = micHold;
-      amp = micPatternLevel(micEnv);
-      score = consonance(micHold);
+      amp = classic ? classicMicPatternLevel(micEnv) : micPatternLevel(micEnv);
+      score = scorePeaks(micHold);
       heard = micHoldHz;
-      beatHz = beatingHz(micHold);
+      beatHz = beatFor(micHold);
     }
   } else if (source !== "idle" && reading && reading.count > 0) {
     const scaled = Math.min(1, reading.amp * 1.5);
     if (scaled >= 0.045) {
       peaks = reading.peaks;
       amp = scaled;
-      score = consonance(reading.peaks);
+      score = scorePeaks(reading.peaks);
       heard = reading.hz;
-      beatHz = beatingHz(reading.peaks);
+      beatHz = beatFor(reading.peaks);
     }
   }
   const silent = source === "idle" || peaks.length === 0 || amp < 0.02;
@@ -715,8 +731,10 @@ function clusterBeat(peaks) {
 }
 
 /** Default listening level stays just above onset. Full volume reaches disorder. */
-function faradayAmp(sensed, floor) {
-  const hot = Math.max(sensed, floor);
+function tonePatternLevel(sensed, classic) {
+  if (state.volume <= 0.02) return 0;
+  const hot = Math.max(sensed, 0.42);
+  if (classic) return hot;
   return Math.min(1, hot * (0.42 + state.volume * 0.85));
 }
 
@@ -957,7 +975,8 @@ function loadState() {
     state.lfoDepth = clamp(Number(data.lfoDepth) || 0, 0, 1);
     state.leftHz = clamp(Number(data.leftHz) || 200, 40, 1000);
     state.rightHz = clamp(Number(data.rightHz) || 202, 40, 1000);
-    state.viewMode = data.viewMode === "mandala" ? "mandala" : "physical";
+    // The original two-mode builds stored Physical even without a user selection.
+    state.viewMode = Object.hasOwn(VIEW_MODES, data.patternMode) ? data.patternMode : "classic";
   } catch { /* ignore unreadable settings */ }
 }
 
@@ -975,28 +994,20 @@ function save() {
       lfoDepth: state.lfoDepth,
       leftHz: state.leftHz,
       rightHz: state.rightHz,
-      viewMode: state.viewMode,
+      patternMode: state.viewMode,
     }));
   } catch { /* private mode */ }
 }
 
 function setViewMode(mode) {
-  state.viewMode = mode === "mandala" ? "mandala" : "physical";
-  const physical = $("mode-physical");
-  const mandala = $("mode-mandala");
-  const note = $("mode-note");
-  if (physical && mandala) {
-    const artistic = state.viewMode === "mandala";
-    physical.classList.toggle("is-on", !artistic);
-    mandala.classList.toggle("is-on", artistic);
-    physical.setAttribute("aria-pressed", artistic ? "false" : "true");
-    mandala.setAttribute("aria-pressed", artistic ? "true" : "false");
-    if (note) {
-      note.textContent = artistic
-        ? "Mandala draws the measured spectrum. Physical is the dish itself."
-        : "Physical: Faraday waves in the dish.";
-    }
+  state.viewMode = mode;
+  for (const choice of Object.keys(VIEW_MODES)) {
+    const button = $(`mode-${choice}`);
+    const selected = mode === choice;
+    button.classList.toggle("is-on", selected);
+    button.setAttribute("aria-pressed", String(selected));
   }
+  $("mode-note").textContent = VIEW_MODES[mode];
   save();
 }
 
