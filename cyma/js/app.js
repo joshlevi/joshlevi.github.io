@@ -87,6 +87,7 @@ const state = {
   modeId: "ionian",
   rootPc: 0,
   highlightNotes: true,
+  viewMode: "physical",
 };
 
 let latched = [];
@@ -144,6 +145,7 @@ function mount() {
       silent: drive.silent,
       color: drive.color,
       beatHz: drive.beatHz,
+      style: state.viewMode,
       dt,
     });
     view = { ...drive, figure: water.label };
@@ -182,6 +184,11 @@ function template() {
         </div>
       </div>
       <section class="tools" id="tools">
+        <div class="mode-switch" role="group" aria-label="Pattern mode">
+          <button type="button" id="mode-physical" aria-pressed="true">Physical</button>
+          <button type="button" id="mode-mandala" aria-pressed="false" title="Artistic figures, not a Faraday measurement">Mandala</button>
+        </div>
+        <p class="hint" id="mode-note">Physical: Faraday waves in the dish.</p>
         <p class="status" id="status"></p>
         <div id="mic-readout" hidden>
           <p class="mic-pitch" id="mic-pitch"></p>
@@ -206,7 +213,7 @@ function template() {
           <label class="slider" id="left-slider">Left ear</label>
           <label class="slider" id="right-slider">Right ear</label>
           <p class="beat-read" id="beat-read"></p>
-          <p class="hint">Separate tones in the left and right ears. Headphones.</p>
+          <p class="hint">Headphones. Both tones drive the dish, so the water shows the acoustic beat.</p>
         </div>
         <div class="row row-2" id="capture">
           <button type="button" class="pill" id="snapshot" aria-label="Save a PNG snapshot">Snapshot</button>
@@ -279,6 +286,8 @@ function bind() {
     moreOpen = !moreOpen;
     refresh();
   });
+  $("mode-physical").addEventListener("click", () => setViewMode("physical"));
+  $("mode-mandala").addEventListener("click", () => setViewMode("mandala"));
   $("snapshot").addEventListener("click", saveSnapshot);
   $("record").addEventListener("click", () => void toggleRecord());
   $("chakras").addEventListener("click", (event) => {
@@ -553,6 +562,7 @@ function renderMore() {
     refresh();
   });
   $("sens-slider").hidden = engine.source !== "mic";
+  setViewMode(state.viewMode);
 }
 
 function mountSlider(label, display, min, max, step, value, onChange) {
@@ -823,7 +833,7 @@ function sampleDrive() {
       beatHz = beatingHz(peaks);
     }
     const sensed = reading ? Math.min(1, reading.amp * 2.6) : 0;
-    amp = funds.length ? Math.max(sensed, 0.48) : 0;
+    amp = funds.length ? faradayAmp(sensed, 0.48) : 0;
   } else if (source === "tone") {
     if (binauralOnly) {
       const pair = [
@@ -848,7 +858,7 @@ function sampleDrive() {
       }
     }
     const sensed = reading ? Math.min(1, reading.amp * 2.6) : 0;
-    amp = state.volume > 0.02 ? Math.max(sensed, 0.42) : 0;
+    amp = state.volume > 0.02 ? faradayAmp(sensed, 0.42) : 0;
   } else if (source === "mic" && reading) {
     const sensed = reading.rms * (state.sensitivity / 1.8);
     const drive = dbToDrive(20 * Math.log10(Math.max(sensed, 1e-8)));
@@ -963,6 +973,12 @@ function clusterBeat(peaks) {
   freqs.sort((a, b) => a - b);
   if (freqs[freqs.length - 1] / freqs[0] < 1.12) return freqs[freqs.length - 1] - freqs[0];
   return 0;
+}
+
+/** Default listening level stays just above onset. Full volume reaches disorder. */
+function faradayAmp(sensed, floor) {
+  const hot = Math.max(sensed, floor);
+  return Math.min(1, hot * (0.42 + state.volume * 0.85));
 }
 
 function qualityOf(hz, score, silent) {
@@ -1252,6 +1268,7 @@ function loadState() {
     state.lfoDepth = clamp(Number(data.lfoDepth) || 0, 0, 1);
     state.leftHz = clamp(Number(data.leftHz) || 200, 40, 1000);
     state.rightHz = clamp(Number(data.rightHz) || 202, 40, 1000);
+    state.viewMode = data.viewMode === "mandala" ? "mandala" : "physical";
   } catch { /* ignore unreadable settings */ }
 }
 
@@ -1270,8 +1287,29 @@ function save() {
       lfoDepth: state.lfoDepth,
       leftHz: state.leftHz,
       rightHz: state.rightHz,
+      viewMode: state.viewMode,
     }));
   } catch { /* private mode */ }
+}
+
+function setViewMode(mode) {
+  state.viewMode = mode === "mandala" ? "mandala" : "physical";
+  const physical = $("mode-physical");
+  const mandala = $("mode-mandala");
+  const note = $("mode-note");
+  if (physical && mandala) {
+    const artistic = state.viewMode === "mandala";
+    physical.classList.toggle("is-on", !artistic);
+    mandala.classList.toggle("is-on", artistic);
+    physical.setAttribute("aria-pressed", artistic ? "false" : "true");
+    mandala.setAttribute("aria-pressed", artistic ? "true" : "false");
+    if (note) {
+      note.textContent = artistic
+        ? "Mandala: artistic figures, not a measurement."
+        : "Physical: Faraday waves in the dish.";
+    }
+  }
+  save();
 }
 
 function hzToSlider(hz) {
