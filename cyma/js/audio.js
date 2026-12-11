@@ -1,6 +1,47 @@
 import { PianoSynth } from "./piano.js";
+import {
+  chooseFundamental,
+  collectPeaks,
+  noiseFloor,
+  rmsOf,
+  yinPitch,
+} from "./pitch.js";
 
 const MAX_VOICES = 8;
+
+function promoteFundamental(peaks, count, hz) {
+  if (!(hz > 0) || !count) return count;
+  let match = -1;
+  for (let i = 0; i < count; i += 1) {
+    if (Math.abs(peaks[i].hz - hz) / hz < 0.035) {
+      match = i;
+      break;
+    }
+  }
+  if (match > 0) {
+    const swapHz = peaks[0].hz;
+    const swapMag = peaks[0].mag;
+    const swapDb = peaks[0].db;
+    peaks[0].hz = peaks[match].hz;
+    peaks[0].mag = peaks[match].mag;
+    peaks[0].db = peaks[match].db;
+    peaks[match].hz = swapHz;
+    peaks[match].mag = swapMag;
+    peaks[match].db = swapDb;
+    return count;
+  }
+  if (match === 0) return count;
+  const limit = Math.min(peaks.length, count + 1);
+  for (let i = limit - 1; i > 0; i -= 1) {
+    peaks[i].hz = peaks[i - 1].hz;
+    peaks[i].mag = peaks[i - 1].mag;
+    peaks[i].db = peaks[i - 1].db;
+  }
+  peaks[0].hz = hz;
+  peaks[0].db = count ? peaks[1].db : -20;
+  peaks[0].mag = 0.85;
+  return limit;
+}
 
 export function partialsFor(freqs, wave) {
   const acc = [];
@@ -122,15 +163,14 @@ export class AudioEngine {
     this.silencePiano();
     this.stopFileNode();
     this.chord = [];
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      const missing = new Error("Microphone is unavailable");
+      missing.name = "NotSupportedError";
+      throw missing;
+    }
+    const resumePromise = this.ctx ? this.ctx.resume() : Promise.resolve();
     if (!this.micStream) {
-      let stream;
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-        });
-      } catch {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      }
+      const stream = await this.openMic();
       if (!this.ctx || ticket !== this.ticket) {
         stream.getTracks().forEach((track) => track.stop());
         return false;
@@ -139,9 +179,24 @@ export class AudioEngine {
       this.micNode = this.ctx.createMediaStreamSource(stream);
     }
     if (ticket !== this.ticket) return false;
+    await resumePromise;
+    if (this.ctx && this.ctx.state === "suspended") await this.ctx.resume();
     this.source = "mic";
     this.route(this.micNode, false);
     return true;
+  }
+
+  openMic() {
+    const strict = {
+      echoCancellation: false,
+      noiseSuppression: false,
+      autoGainControl: false,
+      channelCount: 1,
+    };
+    return navigator.mediaDevices.getUserMedia({ audio: strict }).catch((err) => {
+      if (err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError" || err.name === "SecurityError")) throw err;
+      return navigator.mediaDevices.getUserMedia({ audio: true });
+    });
   }
 
   async loadFile(file) {
@@ -175,40 +230,44 @@ export class AudioEngine {
 
   read() {
     const analyser = this.analyser;
-    const freq = this.freq;
-    const time = this.time;
-    if (!analyser || !freq || !time) return null;
-    analyser.getByteFrequencyData(freq);
-    analyser.getByteTimeDomainData(time);
-    let sum = 0;
-    for (let i = 0; i < time.length; i += 1) {
-      const v = (time[i] - 128) / 128;
-      sum += v * v;
+    const time = this.timeF;
+    const db = this.freqDb;
+    const peaks = this.peakOut;
+    const result = this.readResult;
+    if (!analyser || !time || !db || !peaks || !result) return null;
+    analyser.getFloatTimeDomainData(time);
+    analyser.getFloatFrequencyData(db);
+    const rate = analyser.context.sampleRate;
+    const binHz = rate / analyser.fftSize;
+    const yinLength = Math.min(2048, time.length);
+    const yin = yinPitch(time, rate, this.yinDiff, time.length - yinLength, yinLength);
+    const floor = noiseFloor(db, binHz, this.floorScratch);
+    const count = collectPeaks(db, binHz, peaks, floor);
+    const hz = chooseFundamental(yin.hz, yin.clarity, peaks, count, db, binHz);
+    const ordered = promoteFundamental(peaks, count, hz);
+    const rms = rmsOf(time, time.length - yinLength, yinLength);
+    this.fillSpectrum(db, binHz);
+    result.hz = hz;
+    result.amp = Math.min(1, rms * 3.6);
+    result.rms = rms;
+    result.rmsDb = 20 * Math.log10(Math.max(rms, 1e-8));
+    result.peaks = peaks;
+    result.count = ordered;
+    result.clarity = yin.clarity;
+    result.spectrum = this.bars;
+    return result;
+  }
+
+  fillSpectrum(db, binHz) {
+    const bars = this.bars;
+    const minF = Math.log(70);
+    const maxF = Math.log(4500);
+    for (let i = 0; i < bars.length; i += 1) {
+      const freq = Math.exp(minF + ((maxF - minF) * i) / (bars.length - 1));
+      const idx = Math.max(1, Math.min(db.length - 1, Math.round(freq / binHz)));
+      const norm = (db[idx] + 78) / 66;
+      bars[i] = norm <= 0 ? 0 : norm >= 1 ? 255 : (norm * 255) | 0;
     }
-    const amp = Math.min(1, Math.sqrt(sum / time.length) * 3.6);
-    const binHz = analyser.context.sampleRate / analyser.fftSize;
-    const start = Math.max(1, Math.floor(20 / binHz));
-    const end = Math.min(freq.length - 2, Math.floor(5000 / binHz));
-    const found = [];
-    for (let i = start; i < end; i += 1) {
-      const mag = freq[i];
-      if (mag >= 18 && mag >= freq[i - 1] && mag > freq[i + 1]) found.push({ i, mag: mag / 255 });
-    }
-    found.sort((a, b) => b.mag - a.mag);
-    const peaks = [];
-    for (const peak of found) {
-      if (peaks.length >= 6) break;
-      const rough = peak.i * binHz;
-      if (peaks.some((p) => Math.abs(p.hz - rough) < 28)) continue;
-      const i = peak.i;
-      const left = freq[i - 1];
-      const mid = freq[i];
-      const right = freq[i + 1];
-      const denom = left - 2 * mid + right;
-      const shift = denom === 0 ? 0 : (0.5 * (left - right)) / denom;
-      peaks.push({ hz: (i + shift) * binHz, mag: peak.mag });
-    }
-    return { hz: peaks[0]?.hz ?? 0, amp, peaks };
   }
 
   recordStream() {
@@ -222,10 +281,24 @@ export class AudioEngine {
     this.ctx = ctx;
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 4096;
-    analyser.smoothingTimeConstant = 0.72;
+    analyser.smoothingTimeConstant = 0.05;
     this.analyser = analyser;
-    this.freq = new Uint8Array(analyser.frequencyBinCount);
-    this.time = new Uint8Array(analyser.fftSize);
+    this.timeF = new Float32Array(analyser.fftSize);
+    this.freqDb = new Float32Array(analyser.frequencyBinCount);
+    this.yinDiff = new Float32Array(2048);
+    this.floorScratch = new Float32Array(1024);
+    this.peakOut = Array.from({ length: 6 }, () => ({ hz: 0, mag: 0, db: -Infinity }));
+    this.bars = new Uint8Array(40);
+    this.readResult = {
+      hz: 0,
+      amp: 0,
+      rms: 0,
+      rmsDb: -80,
+      peaks: this.peakOut,
+      count: 0,
+      clarity: 0,
+      spectrum: this.bars,
+    };
 
     const input = ctx.createGain();
     const monitor = ctx.createGain();

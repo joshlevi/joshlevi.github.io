@@ -13,6 +13,17 @@ export const SIGMA_OVER_RHO = 7.2e-5;
 export const DISH_M = 0.12;
 export const FARADAY_THRESHOLD = 0.22;
 
+/**
+ * Mic level that already cleared the noise gate, lifted just far enough
+ * for the Faraday planner to draw. Noise under the gate stays at 0.
+ * The published build drew any mic above ~0.07; the planner stays blank below 0.22.
+ */
+export function micPatternLevel(level, gate = 0.06) {
+  if (!(level >= gate)) return 0;
+  const lifted = FARADAY_THRESHOLD + 0.06 + (level - gate) * 0.85;
+  return lifted > 1 ? 1 : lifted;
+}
+
 const K_AT_100 = dispersionK(100);
 const RING_SCALE = 10 / K_AT_100;
 
@@ -51,7 +62,7 @@ export function symmetryOrder(rings) {
 export function planModes(peaks, amplitude, consonance, time) {
   const src = (peaks || [])
     .filter((p) => p && p.hz > 3 && p.mag > 0.06)
-    .slice(0, 3);
+    .slice(0, 5);
   if (!src.length || amplitude < FARADAY_THRESHOLD) {
     return { modes: [], turb: 0, faraday: false };
   }
