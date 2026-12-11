@@ -1,330 +1,90 @@
 <!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="utf-8">
-    <title>Joshua Levi Sizemore &mdash; Web, AI &amp; Open Source</title>
-    <meta name="description" content="Joshua Levi Sizemore — web developer, AI consultant, and working musician in Kernersville, NC. Web builds, missed-call automation, and open source projects.">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="p:domain_verify" content="39fa1620276d82c619cf2b8c47b6b04e">
-
-    <!-- Google Tag Manager -->
-    <script>
-        (function(w, d, s, l, i) {
-            w[l] = w[l] || [];
-            w[l].push({
-                'gtm.start': new Date().getTime(),
-                event: 'gtm.js'
-            });
-            var f = d.getElementsByTagName(s)[0],
-                j = d.createElement(s),
-                dl = l != 'dataLayer' ? '&l=' + l : '';
-            j.async = true;
-            j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
-            f.parentNode.insertBefore(j, f);
-        })(window, document, 'script', 'dataLayer', 'GTM-5LJXBXQ');
-    </script>
-    <!-- End Google Tag Manager -->
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/style.css">
-
-    <!-- Add to homescreen for Chrome on Android -->
-    <meta name="mobile-web-app-capable" content="yes">
-    <link rel="icon" sizes="196x196" href="assets/PNG/chrome-touch--icon-196x196.png">
-    <!-- Add to homescreen for Safari on iOS -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <meta name="apple-mobile-web-app-title" content="joshlevi.github.io">
-    <link rel="apple-touch-icon" href="assets/PNG/apple-touch-icon.png">
-    <!-- Favicons -->
-    <link rel="icon" href="assets/favicon.ico">
-    <!-- Tile icon for Windows -->
-    <meta name="msapplication-TileImage" content="assets/PNG/ms-touch-icon-144x144.png">
-    <meta name="msapplication-TileColor" content="#14171C">
-    <meta name="theme-color" content="#14171C">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Joshua Sizemore — Experimental Creative Technologist</title>
+  <meta name="description" content="Joshua Sizemore turns sound, color, and code into expressive digital tools and useful business systems.">
+  <meta name="theme-color" content="#070908">
+  <link rel="icon" href="assets/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Kalnia:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
 </head>
-
 <body>
-    <!-- Google Tag Manager (noscript) -->
-    <noscript>
-        <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5LJXBXQ" height="0" width="0" style="display:none;visibility:hidden"></iframe>
-    </noscript>
-    <!-- End Google Tag Manager (noscript) -->
+  <a class="skip-link" href="#projects">Skip to projects</a>
+  <header class="site-header">
+    <a class="identity" href="#top" aria-label="Joshua Sizemore, home">
+      <svg class="identity-mark" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5" fill="none" stroke="currentColor"/><path d="M7 18c4-8 7 8 11 0s7 8 10 0" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span>Joshua Sizemore</span>
+    </a>
+    <nav aria-label="Primary navigation"><a href="#projects">Work</a><a href="#about">About</a><a class="nav-contact" href="#contact">Contact</a></nav>
+  </header>
 
-    <header>
-        <div class="wrap">
-            <div class="brand">JOSHUA<span class="dot">·</span>SIZEMORE</div>
-            <nav>
-                <a href="#work">Work</a>
-                <a href="#demo">Demo</a>
-                <a href="#projects">Projects</a>
-                <a href="#book">Book</a>
-                <a href="#about">About</a>
-            </nav>
-        </div>
-    </header>
+  <main id="top">
+    <section class="scroll-film" data-film aria-label="An introduction through sound, color, code, and connection">
+      <div class="film-stage">
+        <div class="film-grid" aria-hidden="true"></div>
+        <canvas id="signal-canvas" aria-hidden="true"></canvas>
+        <div class="spectrum" aria-hidden="true"><i style="--c:#F3E6D3"></i><i style="--c:#E26E4B"></i><i style="--c:#305047"></i><i style="--c:#1A1814"></i><i style="--c:#A3B18B"></i></div>
+        <div class="code-field" aria-hidden="true"><span>const signal = listen(input);</span><span>shape(signal, intention);</span><span>make({ expressive: true, useful: true });</span><span>return human.connection;</span></div>
+        <div class="message-field" aria-hidden="true"><div class="message message-in">Sorry we missed you.</div><div class="message message-out">Can I come by at 3?</div><div class="message message-in message-result">You’re booked.</div></div>
+        <div class="film-chrome" aria-hidden="true"><span class="chapter-no">01</span><span class="chapter-name">Signal</span><span class="film-progress"><i></i></span></div>
 
-    <main class="wrap">
+        <article class="beat beat-hero" data-beat="0">
+          <p class="kicker">Experimental creative technologist · North Carolina</p>
+          <h1>Ideas should<br><em>change state.</em></h1>
+          <p class="hero-note">I turn sound, color, and code into things people can feel—and use.</p>
+          <span class="scroll-cue">Scroll to tune the signal <i></i></span>
+        </article>
+        <article class="beat beat-resonance" data-beat="1"><p class="kicker">01 · CYMA</p><h2>Sound,<br>made visible.</h2><a class="beat-link" href="/cyma/">Play with CYMA <span>↗</span></a></article>
+        <article class="beat beat-spectrum" data-beat="2"><p class="kicker">02 · Quint</p><h2>Color becomes<br>a working system.</h2><a class="beat-link dark-link" href="/quint/">Build a palette <span>↗</span></a></article>
+        <article class="beat beat-system" data-beat="3"><p class="kicker">03 · Useful systems</p><h2>Code should earn<br>its complexity.</h2><p>Clear tools. Thoughtful automation. Fewer dropped threads.</p></article>
+        <article class="beat beat-connection" data-beat="4"><p class="kicker">04 · Connection</p><h2>The signal<br>reaches someone.</h2><a class="beat-link" href="#projects">Explore the work <span>↓</span></a></article>
+      </div>
+    </section>
 
-        <section class="hero">
-            <div class="eyebrow">Kernersville, NC · The ILS Network</div>
-            <h1 class="display">Web builds and AI tooling for businesses that <span>can't afford to miss a lead.</span></h1>
-            <p class="lede">I'm Joshua — a web developer, AI consultant, and longtime working musician. I build sites and simple automation for local businesses. Start with a free 15-minute call; if it's a fit, I come to your shop with a working demo, before you spend a dollar.</p>
-            <div class="cta-row">
-                <a class="btn btn-primary" href="#book">Book a free 15-minute call</a>
-                <a class="btn btn-ghost" href="#demo">See it work</a>
-            </div>
-        </section>
+    <section class="projects section" id="projects">
+      <div class="section-intro entrance"><h2>Work that moves<br>between worlds.</h2><p>Interactive instruments, design utilities, and practical automation—each built to make an invisible process tangible.</p></div>
+      <div id="project-list" class="project-list" aria-live="polite"></div>
+      <noscript><p class="project-fallback">JavaScript is required for the interactive project gallery. <a href="https://github.com/joshlevi?tab=repositories">Browse the work on GitHub.</a></p></noscript>
 
-        <div class="meter" data-level="9">
-            <span class="meter-label mono">01 — signal</span>
-            <div class="bars">
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-            </div>
-        </div>
+      <div class="archive-link entrance"><span>More experiments are always in motion.</span><a href="https://github.com/joshlevi?tab=repositories" target="_blank" rel="noopener">Browse the GitHub archive <span>↗</span></a></div>
+    </section>
 
-        <section id="work">
-            <div class="section-head">
-                <h2>What I do</h2>
-            </div>
-            <div class="channel-list">
-                <div class="channel">
-                    <div class="idx mono">BUILD</div>
-                    <div>
-                        <h3>Websites &amp; missed-call automation</h3>
-                        <p>Clean, mobile-first sites paired with a simple text-back system, so a missed call never becomes a lost customer. Built for barbershops, auto shops, and studios — not enterprise software.</p>
-                        <span class="tag">Web Dev · AI Automation</span>
-                    </div>
-                </div>
-                <div class="channel">
-                    <div class="idx mono">ADVISE</div>
-                    <div>
-                        <h3>Practical AI consulting</h3>
-                        <p>Augmentation, not replacement. I help small businesses use AI tools for the parts of the day that eat time — scheduling, follow-up, first-draft copy — without overhauling how they run.</p>
-                        <span class="tag">Consulting</span>
-                    </div>
-                </div>
-                <div class="channel">
-                    <div class="idx mono">PERFORM</div>
-                    <div>
-                        <h3>Live events, DJ &amp; MC</h3>
-                        <p>Years of reading a room and delivering live, under pressure, with no do-overs. That instinct for pacing and presence carries directly into how I run a pitch, a demo, or an event.</p>
-                        <span class="tag">Music · Event Services</span>
-                    </div>
-                </div>
-                <div class="channel">
-                    <div class="idx mono">WRITE</div>
-                    <div>
-                        <h3>Writing &amp; worldbuilding</h3>
-                        <p>Long-form creative work, including an original franchise-scale universe I'm building in parallel — proof the same discipline that runs a business also runs a story.</p>
-                        <span class="tag">Writing</span>
-                    </div>
-                </div>
-            </div>
-        </section>
+    <section class="about section" id="about">
+      <div class="about-statement entrance"><h2>Part instrument maker.<br>Part systems thinker.<br><em>Always listening.</em></h2></div>
+      <div class="about-grid entrance"><p>I’m Joshua—a developer, AI consultant, musician, and writer based in Kernersville, North Carolina. My work starts with attention: to a frequency, a visual relationship, a customer’s missed call, or the actual way a business runs.</p><p>That range is the point. Years of performing taught me timing and presence. Building software taught me precision. Working with local businesses keeps the outcome honest.</p><dl><div><dt>Based</dt><dd>Kernersville, NC</dd></div><div><dt>Working across</dt><dd>Web, AI, sound, interaction</dd></div><div><dt>Also</dt><dd>Music, events, worldbuilding</dd></div></dl></div>
+    </section>
 
-        <div class="meter" data-level="13">
-            <span class="meter-label mono">02 — see it work</span>
-            <div class="bars">
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-            </div>
-        </div>
+    <section class="contact section" id="contact">
+      <div class="contact-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="contact-inner entrance"><h2>Have a strange idea<br>that needs to work?</h2><a class="contact-button" href="mailto:joshua@theilsnetwork.com?subject=Project%20inquiry"><span>Send the signal</span><b>↗</b></a><p class="contact-note">Projects, collaborations, useful experiments.</p></div>
+    </section>
 
-        <section id="demo">
-            <div class="section-head">
-                <h2>The missed call, recovered</h2>
-                <p class="aside">A simulation — nothing is actually sent</p>
-            </div>
+    <section class="metatron section">
+      <div class="metatron-field" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="metatron-inner entrance">
+        <span class="metatron-mark">Metatron Nexus</span>
+        <h2>Worlds are systems,<br>too.</h2>
+        <p>A speculative fiction universe and long-form worldbuilding project—where mythology, technology, character, and canon converge.</p>
+        <a href="https://metatronnexus.com/" target="_blank" rel="noopener">Enter Metatron Nexus <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
 
-            <div class="demo-grid">
-                <div class="demo-copy">
-                    <p>Someone calls your shop while you're with a customer. Nothing happens, and they call the next place on the list. That's the whole problem, and it costs more than any website ever will.</p>
-                    <p class="muted-line">Here's what I install instead. Press the button and watch it from your customer's side.</p>
-                    <div class="demo-actions">
-                        <button class="btn btn-primary" id="demo-play" type="button">Call the shop</button>
-                        <button class="btn btn-ghost" id="demo-reset" type="button" hidden>Run it again</button>
-                    </div>
-                    <p class="demo-stat mono" id="demo-stat" role="status" aria-live="polite"></p>
-                </div>
+  </main>
 
-                <div class="phone">
-                    <div class="phone__notch"></div>
-                    <div class="phone__screen">
-                        <div class="phone__status mono"><span>9:41</span><span>Calderon Barbershop</span></div>
+  <footer>
+    <div><span>Joshua Sizemore</span><span>Experimental creative technologist</span></div>
+    <div class="socials"><a href="https://github.com/joshlevi" target="_blank" rel="noopener"><img src="assets/SVG/github.svg" alt="">GitHub</a><a href="https://linkedin.com/in/joshualevisizemore" target="_blank" rel="noopener"><img src="assets/SVG/linkedin.svg" alt="">LinkedIn</a><a href="https://instagram.com/joshlevisize" target="_blank" rel="noopener"><img src="assets/SVG/instagram.svg" alt="">Instagram</a></div>
+    <span>© <span data-year></span> · Built as one changing signal</span>
+  </footer>
 
-                        <div class="phone__idle" id="demo-idle">
-                            <svg class="idle__glyph" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 20l1.9-5.5a8.38 8.38 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3 8.38 8.38 0 0 1 21 11.5z"/>
-                            </svg>
-                            <p class="idle__text">Press “Call the shop” to watch a missed call become a booking.</p>
-                        </div>
-
-                        <div class="phone__call" id="demo-call">
-                            <div class="call__label mono">Calling…</div>
-                            <div class="call__name">Calderon Barbershop</div>
-                            <div class="call__num mono">(336) 555-0142</div>
-                            <div class="call__dots"><span></span><span></span><span></span></div>
-                        </div>
-
-                        <div class="phone__thread" id="demo-thread"></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <div class="meter" data-level="16">
-            <span class="meter-label mono">03 — proof</span>
-            <div class="bars">
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-            </div>
-        </div>
-
-        <section class="proof">
-            <div><span class="num mono">3</span><span class="lbl">Free working demos built for local businesses</span></div>
-            <div><span class="num mono">BA</span><span class="lbl">Appalachian State University</span></div>
-            <div><span class="num mono">NC</span><span class="lbl">Based in Kernersville, serving the Triad</span></div>
-        </section>
-
-        <div class="meter" data-level="7">
-            <span class="meter-label mono">04 — open source</span>
-            <div class="bars">
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-            </div>
-        </div>
-
-        <section id="projects">
-            <div class="section-head">
-                <h2>Current projects</h2>
-                <p class="aside">Pulled live from <a href="https://github.com/joshlevi?tab=repositories" target="_blank" rel="noopener">github.com/joshlevi</a> — active work only</p>
-                <p class="aside"><a href="/cyma/">Open CYMA</a> — water shaped by sound.</p>
-                <p class="aside"><a href="/quint/">Open Quint</a> — a five-color palette studio.</p>
-            </div>
-            <div class="repo-grid" id="repos">
-                <p class="repo-note">Loading projects from GitHub…</p>
-            </div>
-        </section>
-
-        <div class="meter" data-level="11">
-            <span class="meter-label mono">05 — booking</span>
-            <div class="bars">
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-            </div>
-        </div>
-
-        <section id="book">
-            <div class="section-head">
-                <h2>How booking works</h2>
-                <p class="aside">Eastern Time · both steps free, no obligation</p>
-            </div>
-
-            <div class="channel-list steps">
-                <div class="channel">
-                    <div class="idx mono">STEP 01</div>
-                    <div>
-                        <h3>A free 15-minute video call</h3>
-                        <p>Pick an open slot below. We'll talk through your site, how customers reach you, and what happens when a call goes unanswered. Fifteen minutes is enough to know whether I can help.</p>
-                        <span class="tag">Video call · link sent on booking</span>
-                    </div>
-                </div>
-                <div class="channel">
-                    <div class="idx mono">STEP 02</div>
-                    <div>
-                        <h3>I come to you with a working demo</h3>
-                        <p>If it's a fit, we set a time on that first call and I visit your shop with something real — built for your business, running on your phone. You decide after you've seen it, not before.</p>
-                        <span class="tag">In person · Kernersville &amp; the Triad</span>
-                    </div>
-                </div>
-            </div>
-
-            <!--
-                BOOKING EMBED — Cal.com.
-                Public page: https://cal.com/joshlevisize/15min
-
-                embed=true strips Cal's own page chrome; theme=dark makes it sit in this
-                page instead of fighting it. (The previous Google appointment-schedule
-                embed had no dark mode, which is why the frame used to need a white
-                background.)
-
-                Replacing this with a self-hosted scheduler later is a change of src and
-                nothing else — see the `scheduler` repo.
-
-                Superseded: https://calendar.app.google/Kmq8tJ1SVgHAmZTy9
-            -->
-            <div class="calendar-embed">
-                <iframe
-                    title="Book a free consultation — The ILS Network"
-                    src="https://cal.com/joshlevisize/15min?embed=true&amp;theme=dark"
-                    loading="lazy"
-                    frameborder="0"></iframe>
-            </div>
-
-            <div class="calendar-actions">
-                <a class="btn btn-primary" href="mailto:joshua@theilsnetwork.com?subject=Free%2015-minute%20consultation&amp;body=Hi%20Joshua%20%E2%80%94%20I%27d%20like%20to%20book%20the%20free%2015-minute%20call.%0A%0ABusiness%3A%0AWhere%20you%27re%20located%3A%0APreferred%20day%2Ftime%3A%0AWhat%20I%20need%3A%0A">Request a time</a>
-                <a class="btn btn-ghost" href="https://theilsnetwork.com/" target="_blank" rel="noopener">The ILS Network</a>
-            </div>
-            <p class="calendar-note">Rather not book online? Send the times that work and I'll put it on the calendar.</p>
-        </section>
-
-        <div class="meter" data-level="5">
-            <span class="meter-label mono">06 — about</span>
-            <div class="bars">
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-            </div>
-        </div>
-
-        <section id="about" class="about">
-            <p>I run The ILS Network out of Kernersville, North Carolina — a small operation built on a simple idea: businesses don't need more software, they need someone who'll actually show up, build the thing, and explain it in plain language.</p>
-            <p class="muted-line">Before this, I spent years on stages and behind decks as a DJ and MC, and I studied at Appalachian State. That background is exactly why I work the way I do now: build it first, show it live, let the work speak.</p>
-        </section>
-
-    </main>
-
-    <footer>
-        <div class="wrap">
-            <div class="foot-grid">
-                <div>
-                    <h2>Let's build something.</h2>
-                    <p class="muted">A 15-minute call, then a demo at your shop. Kernersville &amp; the Triad.</p>
-                </div>
-                <div class="links" id="contact">
-                    <a href="mailto:joshua@theilsnetwork.com">joshua@theilsnetwork.com</a>
-                    <a href="https://github.com/joshlevi" target="_blank" rel="noopener">GitHub</a>
-                    <a href="https://about.me/joshualevisizemore" target="_blank" rel="noopener">about.me</a>
-                </div>
-            </div>
-            <div class="social">
-                <a href="https://theilsnetwork.com/" target="_blank" rel="noopener">The ILS Network</a>
-                <a href="https://linkedin.com/in/joshualevisizemore" target="_blank" rel="noopener">LinkedIn</a>
-                <a href="https://twitter.com/joshlevisize" target="_blank" rel="noopener">Twitter</a>
-                <a href="https://instagram.com/joshlevisize" target="_blank" rel="noopener">Instagram</a>
-                <a href="https://facebook.com/joshlevisize" target="_blank" rel="noopener">Facebook</a>
-            </div>
-        </div>
-    </footer>
-
-    <script src="assets/app.js"></script>
-    <script src="assets/demo.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js"></script>
+  <script src="assets/projects.js"></script>
+  <script src="assets/app.js"></script>
 </body>
-
 </html>

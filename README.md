@@ -34,6 +34,25 @@ Surviving repos are ranked by a recency-weighted "hotness" score (recent pushes 
 watchers break ties). If nothing qualifies — or the API is rate-limited — the section
 degrades to a single line linking to the GitHub profile rather than showing stale work.
 
+Featured portfolio projects
+---------------------------
+
+The homepage project stories are data-driven. Add or reorder entries in
+`assets/projects.js`; the shared renderer in `assets/app.js` handles the alternating
+layout, metadata, tags, links, responsive behavior, and entrance motion.
+
+Four visual treatments are available:
+
+| `visual` | Use |
+| --- | --- |
+| `water` | CYMA-style resonant rings |
+| `palette` | Five interactive color fields; provide `swatches` |
+| `blackhole` | Gargantua-style relativistic field |
+| `signal` | Adaptable default for any new app or project |
+
+Unknown visual names fall back to `signal`, so a new project still renders cleanly
+before it receives custom art direction.
+
 Missed-call demo
 ------------
 

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T00:00:00-05:00",
+  "title": "Design System: Joshua Sizemore Portfolio",
+  "extensions": {
+    "colorMeta": {
+      "signal-black": {"role": "neutral", "displayName": "Signal Black", "canonical": "#070908"},
+      "warm-paper": {"role": "neutral", "displayName": "Warm Paper", "canonical": "#F1EDE4"},
+      "electric-acid": {"role": "primary", "displayName": "Electric Acid", "canonical": "#D8FF57"},
+      "resonant-teal": {"role": "secondary", "displayName": "Resonant Teal", "canonical": "#305047"},
+      "spectrum-rose": {"role": "tertiary", "displayName": "Spectrum Rose", "canonical": "#E26E4B"},
+      "nexus-violet": {"role": "tertiary", "displayName": "Nexus Violet", "canonical": "#9D8CFF"}
+    },
+    "typographyMeta": {
+      "display": {"displayName": "Display", "purpose": "Film beats, project titles, and authored statements."},
+      "body": {"displayName": "Body", "purpose": "Readable project and practice explanation."},
+      "label": {"displayName": "Technical Label", "purpose": "Metadata, telemetry, sequence, and controls."}
+    },
+    "shadows": [
+      {"name": "subject-depth", "value": "0 2rem 5rem rgba(7,9,8,.22)", "purpose": "Subject-specific depth only; never generic cards."}
+    ],
+    "motion": [
+      {"name": "ease-out", "value": "cubic-bezier(.16,1,.3,1)", "purpose": "Entrances, hover response, and state transitions."},
+      {"name": "film-scrub", "value": "0.6 scrub", "purpose": "The continuous scroll-film timeline."}
+    ],
+    "breakpoints": [
+      {"name": "mobile-layout", "value": "800px"},
+      {"name": "small-mobile-art", "value": "600px"}
+    ],
+    "narrative": {
+      "northStar": "The Signal Laboratory",
+      "rules": [
+        "Let working artifacts lead.",
+        "Electric acid is an event, not a wash.",
+        "Keep Metatron Nexus a distinct final threshold.",
+        "Develop major visual changes on clearly named branches."
+      ]
+    }
+  }
+}
