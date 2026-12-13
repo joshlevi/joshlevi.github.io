@@ -82,8 +82,8 @@ additional public surfaces.
 
 ## Evidence on Hand
 
-- `/cyma/`: a browser-based cymatics instrument connecting audio, physics, and water.
-- `/quint/`: a five-color palette studio with accessibility and CSS export tooling.
+- `https://joshlevi.github.io/cyma/`: a standalone browser-based cymatics instrument connecting audio, physics, and water.
+- `https://joshlevi.github.io/quint/`: a standalone five-color palette studio with accessibility and CSS export tooling.
 - `https://github.com/joshlevi/gargantua`: a real-time Schwarzschild black-hole
   raytracer.
 - `https://metatronnexus.com/`: the current public threshold for Metatron Nexus.

@@ -9,7 +9,7 @@ window.PORTFOLIO_PROJECTS = [
   {
     slug: 'cyma',
     title: 'CYMA',
-    href: '/cyma/',
+    href: 'https://joshlevi.github.io/cyma/',
     visual: 'water',
     label: 'Live instrument',
     discipline: 'Sound × Physics × Interaction',
@@ -21,7 +21,7 @@ window.PORTFOLIO_PROJECTS = [
   {
     slug: 'quint',
     title: 'Quint',
-    href: '/quint/',
+    href: 'https://joshlevi.github.io/quint/',
     visual: 'palette',
     label: 'Color tool',
     discipline: 'Color × Accessibility × Utility',

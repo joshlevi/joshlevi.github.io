@@ -18,7 +18,7 @@ One persistent signal transforms through:
 - Lane A: pure-code GSAP + ScrollTrigger + Lenis
 - Static GitHub Pages-compatible site
 - Primary goal: project exploration, then contact
-- Featured work: `/cyma/`, `/quint/`, and Gargantua
+- Featured work: standalone CYMA and Quint repositories, plus Gargantua
 - Featured work is registered in `assets/projects.js`; new entries use shared rendering
   and fall back to the adaptable `signal` visual when no custom treatment is specified
 - Retain existing project routes unchanged
